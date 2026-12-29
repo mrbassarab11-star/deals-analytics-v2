@@ -9,6 +9,6 @@
   "scripts": {
     "start": "node server.js",
     "selftest": "node scripts/selftest.mjs",
-    "test": "node --test scripts/period.test.mjs scripts/portal.test.mjs scripts/metrics.test.mjs scripts/routes.test.mjs"
+    "test": "node --test scripts/period.test.mjs scripts/portal.test.mjs scripts/metrics.test.mjs scripts/routes.test.mjs scripts/sort.test.mjs scripts/filters.test.mjs scripts/ui.test.mjs"
   }
 }
