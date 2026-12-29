@@ -1,0 +1,98 @@
+{
+  "stages": [
+    {
+      "id": "NEW",
+      "name": "Новая"
+    },
+    {
+      "id": "PREPARATION",
+      "name": "Подготовка документов"
+    },
+    {
+      "id": "PREPAYMENT_INVOICE",
+      "name": "Cчёт на предоплату"
+    },
+    {
+      "id": "EXECUTING",
+      "name": "В работе"
+    },
+    {
+      "id": "UC_WDWT30",
+      "name": "Согласование"
+    },
+    {
+      "id": "FINAL_INVOICE",
+      "name": "Финальный счёт"
+    },
+    {
+      "id": "WON",
+      "name": "Сделка успешна"
+    },
+    {
+      "id": "LOSE",
+      "name": "Сделка провалена"
+    },
+    {
+      "id": "APOLOGY",
+      "name": "Анализ причины провала"
+    }
+  ],
+  "sources": [
+    {
+      "id": "CALL",
+      "name": "Звонок"
+    },
+    {
+      "id": "EMAIL",
+      "name": "Электронная почта"
+    },
+    {
+      "id": "WEB",
+      "name": "Веб-сайт"
+    },
+    {
+      "id": "ADVERTISING",
+      "name": "Реклама"
+    },
+    {
+      "id": "PARTNER",
+      "name": "Существующий клиент"
+    },
+    {
+      "id": "RECOMMENDATION",
+      "name": "По рекомендации"
+    },
+    {
+      "id": "TRADE_SHOW",
+      "name": "Выставка"
+    },
+    {
+      "id": "WEBFORM",
+      "name": "CRM-форма"
+    },
+    {
+      "id": "CALLBACK",
+      "name": "Обратный звонок"
+    },
+    {
+      "id": "RC_GENERATOR",
+      "name": "Генератор продаж"
+    },
+    {
+      "id": "STORE",
+      "name": "Интернет-магазин"
+    },
+    {
+      "id": "OTHER",
+      "name": "Другое"
+    },
+    {
+      "id": "BOOKING",
+      "name": "Онлайн-запись"
+    },
+    {
+      "id": "REPEAT_SALE",
+      "name": "Повторные продажи"
+    }
+  ]
+}

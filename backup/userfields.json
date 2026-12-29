@@ -1,0 +1,177 @@
+[
+  {
+    "id": 233,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_1798205375151",
+    "userTypeId": "boolean",
+    "xmlId": null,
+    "sort": "100",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "N",
+    "showFilter": "E",
+    "settings": {
+      "DEFAULT_VALUE": 0,
+      "DISPLAY": "CHECKBOX",
+      "LABEL": [
+        "",
+        ""
+      ],
+      "LABEL_CHECKBOX": {
+        "ru": "Задача по согласованию создана",
+        "en": "Задача по согласованию создана",
+        "de": "Задача по согласованию создана",
+        "th": "Задача по согласованию создана",
+        "uz": "Задача по согласованию создана",
+        "kz": "Задача по согласованию создана",
+        "ua": "Задача по согласованию создана",
+        "tc": "Задача по согласованию создана",
+        "la": "Задача по согласованию создана",
+        "sc": "Задача по согласованию создана",
+        "br": "Задача по согласованию создана",
+        "vn": "Задача по согласованию создана",
+        "ar": "Задача по согласованию создана",
+        "fr": "Задача по согласованию создана",
+        "pl": "Задача по согласованию создана",
+        "tr": "Задача по согласованию создана",
+        "ja": "Задача по согласованию создана",
+        "it": "Задача по согласованию создана",
+        "ms": "Задача по согласованию создана",
+        "id": "Задача по согласованию создана"
+      }
+    }
+  },
+  {
+    "id": 235,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_1798207069959",
+    "userTypeId": "boolean",
+    "xmlId": null,
+    "sort": "100",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "N",
+    "showFilter": "E",
+    "settings": {
+      "DEFAULT_VALUE": 0,
+      "DISPLAY": "CHECKBOX",
+      "LABEL": [
+        "",
+        ""
+      ],
+      "LABEL_CHECKBOX": "Подготовка документов"
+    }
+  },
+  {
+    "id": 237,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_1798207229145",
+    "userTypeId": "boolean",
+    "xmlId": null,
+    "sort": "100",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "N",
+    "showFilter": "E",
+    "settings": {
+      "DEFAULT_VALUE": 0,
+      "DISPLAY": "CHECKBOX",
+      "LABEL": [
+        "",
+        ""
+      ],
+      "LABEL_CHECKBOX": {
+        "ru": "Счет на предоплату",
+        "en": "Счет на предоплату",
+        "de": "Счет на предоплату",
+        "th": "Счет на предоплату",
+        "uz": "Счет на предоплату",
+        "kz": "Счет на предоплату",
+        "ua": "Счет на предоплату",
+        "tc": "Счет на предоплату",
+        "la": "Счет на предоплату",
+        "sc": "Счет на предоплату",
+        "br": "Счет на предоплату",
+        "vn": "Счет на предоплату",
+        "ar": "Счет на предоплату",
+        "fr": "Счет на предоплату",
+        "pl": "Счет на предоплату",
+        "tr": "Счет на предоплату",
+        "ja": "Счет на предоплату",
+        "it": "Счет на предоплату",
+        "ms": "Счет на предоплату",
+        "id": "Счет на предоплату"
+      }
+    }
+  },
+  {
+    "id": 243,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_ANALYTICS_DATE",
+    "userTypeId": "date",
+    "xmlId": null,
+    "sort": "100",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "Y",
+    "showFilter": "E",
+    "settings": {
+      "DEFAULT_VALUE": {
+        "TYPE": "NONE",
+        "VALUE": ""
+      }
+    }
+  },
+  {
+    "id": 239,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_DEAL_DIRECTION",
+    "userTypeId": "string",
+    "xmlId": null,
+    "sort": "300",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "Y",
+    "showFilter": "N",
+    "settings": {
+      "SIZE": 20,
+      "ROWS": 1,
+      "REGEXP": "",
+      "MIN_LENGTH": 0,
+      "MAX_LENGTH": 0,
+      "DEFAULT_VALUE": ""
+    }
+  },
+  {
+    "id": 241,
+    "entityId": "CRM_DEAL",
+    "fieldName": "UF_CRM_DEAL_REGION",
+    "userTypeId": "string",
+    "xmlId": null,
+    "sort": "310",
+    "multiple": "N",
+    "mandatory": "N",
+    "showInList": "Y",
+    "editInList": "Y",
+    "isSearchable": "Y",
+    "showFilter": "E",
+    "settings": {
+      "SIZE": 20,
+      "ROWS": 1,
+      "REGEXP": "",
+      "MIN_LENGTH": 0,
+      "MAX_LENGTH": 0,
+      "DEFAULT_VALUE": ""
+    }
+  }
+]

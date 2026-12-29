@@ -1,0 +1,23 @@
+{
+  "exportedAt": "2026-12-29T16:56:46.881Z",
+  "portalDomain": "b24-qahe66.bitrix24.ru",
+  "baseUrl": "https://vibecode.bitrix24.tech/v1",
+  "deals": 436,
+  "totalAmount": 224474000,
+  "currency": "RUB",
+  "withAnalyticsDate": 436,
+  "withoutAnalyticsDate": 0,
+  "byStage": {
+    "NEW": 29,
+    "EXECUTING": 30,
+    "PREPARATION": 30,
+    "PREPAYMENT_INVOICE": 25,
+    "LOSE": 63,
+    "WON": 199,
+    "UC_WDWT30": 23,
+    "FINAL_INVOICE": 17,
+    "APOLOGY": 20
+  },
+  "userfields": 6,
+  "users": 3
+}
