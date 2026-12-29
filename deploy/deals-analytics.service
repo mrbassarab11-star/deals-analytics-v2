@@ -1,0 +1,28 @@
+# Служба systemd для приложения «Аналитика сделок».
+# Установка: cp deploy/deals-analytics.service /etc/systemd/system/
+#            systemctl daemon-reload && systemctl enable --now deals-analytics
+[Unit]
+Description=Deals analytics dashboard (Bitrix24)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deals
+Group=deals
+WorkingDirectory=/opt/deals-analytics-v2
+EnvironmentFile=/opt/deals-analytics-v2/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+# Минимальные права: своя домашняя папка, системные каталоги только на чтение.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

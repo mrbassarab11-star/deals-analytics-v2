@@ -67,6 +67,35 @@ node --test scripts/period.test.mjs scripts/portal.test.mjs scripts/metrics.test
 3. Проверьте после публикации: `/api/health` отвечает 200, ключ найден.
 4. Встройка в портал — по `PLACEMENT.md` из версии 1.
 
+Если тариф не даёт второго приложения (`TRIAL_PORTAL_LIMIT`), есть два пути:
+опубликовать v2 вместо v1 в существующей карточке либо поставить приложение
+на свой сервер — см. ниже.
+
+## Свой сервер (VPS)
+
+Пошаговая инструкция «как для пятиклассника»: [deploy/DEPLOY-VPS.md](deploy/DEPLOY-VPS.md).
+Внутри — VPS, домен, Node, `.env`, systemd, nginx, бесплатный HTTPS, встройка
+в портал и обновление одной командой.
+
+Готовые файлы:
+
+- [deploy/deals-analytics.service](deploy/deals-analytics.service) — автозапуск и перезапуск при падении;
+- [deploy/nginx.conf](deploy/nginx.conf) — сайт-прокси на порт приложения;
+- [deploy/deploy.sh](deploy/deploy.sh) — копирование на сервер и перезапуск.
+
+Коротко: `bash deploy/deploy.sh root@185.42.10.7` — и на сервере новая версия.
+
+## Описание репозитория (GitHub)
+
+Для поля **About** на странице репозитория:
+
+```text
+Аналитика сделок Битрикс24: дашборд с листами, фильтрами и кросс-фильтрацией по «Аналитической дате», ABC-XYZ по каналам и записка в PDF. Node.js без зависимостей.
+```
+
+Для поля **Topics**: `bitrix24`, `analytics`, `dashboard`, `nodejs`, `crm`,
+`deal-funnel`, `abc-xyz`, `no-dependencies`.
+
 ## Структура
 
 | Путь | Что внутри |
