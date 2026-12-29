@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналитика сделок · листы</title>
+<link rel="icon" href="/_gw/icon">
+<style>
+  :root {
+    --bg: #0e1116;
+    --surface: #151a21;
+    --surface-2: #1b222b;
+    --surface-3: #222a35;
+    --line: #28313d;
+    --line-soft: #1f2731;
+    --text: #e8ecf2;
+    --dim: #94a1b2;
+    --faint: #6b7787;
+    --accent: #5b9cf8;
+    --accent-soft: rgba(91, 156, 248, .14);
+    --good: #45c48a;
+    --bad: #f2705e;
+    --warn: #e0a94a;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- закреплённый верхний блок ---------- */
+  .shell { min-height: 100vh; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: linear-gradient(180deg, rgba(14,17,22,.98) 70%, rgba(14,17,22,.92));
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 16px 24px 12px; }
+  .head-row { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+    background: linear-gradient(140deg, var(--accent), #2f6fd0);
+    display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #08111f;
+  }
+  .brand h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--dim); }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stamp { font-size: 12px; color: var(--faint); text-align: right; line-height: 1.45; }
+  .stamp b { color: var(--dim); font-weight: 500; }
+  .btn {
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+    padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px;
+    transition: background .15s, border-color .15s, transform .06s;
+  }
+  .btn:hover { background: var(--surface-3); border-color: #33404f; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #08111f; font-weight: 600; }
+  .btn.primary:hover { background: #6faaFA; }
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  /* ---------- фильтры ---------- */
+  .filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .presets { display: flex; gap: 4px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+  .presets button {
+    border: 0; background: transparent; color: var(--dim); padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; font-size: 12px;
+  }
+  .presets button:hover { color: var(--text); background: var(--surface-2); }
+  .presets button.active { background: var(--accent-soft); color: var(--accent); }
+  .dates { display: flex; align-items: center; gap: 6px; color: var(--faint); font-size: 12px; }
+  .dates input {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 5px 8px; color: var(--text); font-size: 12px;
+  }
+  .multi { position: relative; }
+  .multi > summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 6px 11px; font-size: 12.5px; color: var(--text);
+  }
+  .multi > summary::-webkit-details-marker { display: none; }
+  .multi > summary:hover { border-color: #33404f; }
+  .multi[open] > summary { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .multi .count {
+    font-size: 11px; background: var(--accent-soft); color: var(--accent);
+    border-radius: 999px; padding: 0 7px; min-width: 18px; text-align: center;
+  }
+  .multi .menu {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 250px; max-height: 320px; overflow: auto;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 8px; z-index: 40;
+  }
+  .multi .menu label {
+    display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; cursor: pointer;
+    font-size: 12.5px;
+  }
+  .multi .menu label:hover { background: var(--surface-2); }
+  .multi .menu input { accent-color: var(--accent); }
+  .multi .menu .n { margin-left: auto; color: var(--faint); font-size: 11px; }
+  .multi .menu .empty { color: var(--faint); padding: 8px; font-size: 12px; }
+  .spacer { flex: 1 1 auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(91,156,248,.35);
+    border-radius: 999px; padding: 2px 4px 2px 10px;
+  }
+  .chip button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 13px; line-height: 1; padding: 2px 5px; border-radius: 999px; }
+  .chip button:hover { background: rgba(91,156,248,.22); }
+  .chip.month { background: rgba(224,169,74,.13); border-color: rgba(224,169,74,.35); color: var(--warn); }
+  .link-btn { border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 12px; text-decoration: underline; }
+  .link-btn:hover { color: var(--text); }
+
+  /* ---------- карточки ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 660px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; min-width: 0;
+  }
+  .kpi .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi .n { font-size: 18px; font-weight: 600; margin-top: 4px; letter-spacing: -.02em; }
+  .kpi .s { font-size: 11px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi.hot .n { color: var(--accent); }
+  .kpi.good .n { color: var(--good); }
+  .kpi.stale { opacity: .6; }
+
+  /* ---------- кнопки листов ---------- */
+  .sheets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; padding-bottom: 12px; }
+  .sheets button {
+    border: 1px solid var(--line); background: transparent; color: var(--dim);
+    padding: 6px 11px; border-radius: 999px; cursor: pointer; font-size: 12px; white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .sheets button:hover { background: var(--surface-2); color: var(--text); }
+  .sheets button.active { background: var(--accent); border-color: var(--accent); color: #08111f; font-weight: 600; }
+  .sheets button.start { border-style: dashed; }
+  .sheets button.start.active { border-style: solid; }
+
+  /* ---------- содержимое ---------- */
+  .content { max-width: 1240px; margin: 0 auto; padding: 22px 24px 80px; }
+  .sheet-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
+  .sheet-head h2 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  .sheet-head .hint { color: var(--faint); font-size: 12px; margin-left: auto; }
+  .panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .panel h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .07em; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  .muted { color: var(--dim); }
+  .empty { color: var(--faint); padding: 22px 0; text-align: center; font-size: 13px; }
+
+  /* ---------- таблицы ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--faint); font-weight: 500; padding: 0; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--surface); z-index: 1;
+  }
+  thead th button {
+    border: 0; background: transparent; color: inherit; cursor: pointer; width: 100%;
+    display: flex; align-items: center; gap: 6px; padding: 8px 10px; text-align: inherit;
+    font: inherit; letter-spacing: inherit; text-transform: inherit;
+  }
+  thead th button:hover { color: var(--text); }
+  thead th.end button { justify-content: flex-end; }
+  thead th .arrow { font-size: 9px; color: var(--accent); opacity: 0; }
+  thead th.sorted .arrow { opacity: 1; }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
+  tbody tr:hover td { background: rgba(255,255,255,.02); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num, th.end button { font-variant-numeric: tabular-nums; }
+  td.num { text-align: right; }
+  td.clickable { cursor: pointer; }
+  td.clickable:hover { color: var(--accent); }
+  tr.is-active td { background: var(--accent-soft); }
+  .tag { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
+  .tag.A, .tag.X { color: var(--good); border-color: rgba(69,196,138,.4); }
+  .tag.B, .tag.Y { color: var(--warn); border-color: rgba(224,169,74,.4); }
+  .tag.C, .tag.Z { color: var(--bad); border-color: rgba(242,112,94,.4); }
+
+  /* ---------- стартовая ---------- */
+  .hero { padding: 10px 0 6px; max-width: 820px; }
+  .hero h2 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; letter-spacing: -.02em; }
+  .hero h2 span { color: var(--accent); }
+  .hero p { color: var(--dim); margin: 0 0 12px; font-size: 14.5px; }
+  .hero ul { color: var(--dim); margin: 0 0 12px; padding-left: 20px; }
+  .hero li { margin-bottom: 5px; }
+  .hero .cta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+  /* ---------- графики ---------- */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg .lab { font-size: 12px; fill: var(--dim); }
+  svg .val { font-size: 11.5px; fill: var(--text); font-variant-numeric: tabular-nums; }
+  svg .axis { stroke: var(--line); stroke-width: 1; }
+  .legend { display: flex; gap: 16px; color: var(--faint); font-size: 11.5px; margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+
+  .notice {
+    border-left: 3px solid var(--warn); background: rgba(224,169,74,.08); color: var(--dim);
+    padding: 10px 14px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: 12.5px;
+    margin-bottom: 16px;
+  }
+  .notice.err { border-left-color: var(--bad); background: rgba(242,112,94,.08); }
+  .loading-bar {
+    position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 60; background: transparent;
+    overflow: hidden; opacity: 0; transition: opacity .2s;
+  }
+  .loading-bar.on { opacity: 1; }
+  .loading-bar::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: slide 1.1s infinite linear;
+  }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(320%); } }
+
+  /* ---------- индикатор пересчёта ---------- */
+  .busy {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(91,156,248,.45);
+    border-radius: 999px; padding: 4px 12px 4px 8px;
+  }
+  .busy[hidden] { display: none; }
+  .ring {
+    width: 13px; height: 13px; border-radius: 50%; flex: 0 0 auto;
+    border: 2px solid rgba(91,156,248,.28); border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .content.busy-view { opacity: .55; transition: opacity .15s; pointer-events: none; }
+  .kpis.busy-view { opacity: .6; transition: opacity .15s; }
+  .inline-busy {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 40px 0; color: var(--dim); font-size: 13px;
+  }
+  .inline-busy .ring { width: 18px; height: 18px; border-width: 2.5px; }
+
+  /* тост «идёт расчёт» — виден при любой прокрутке */
+  .toast {
+    position: fixed; right: 24px; bottom: 24px; z-index: 80;
+    display: flex; align-items: center; gap: 10px;
+    background: #1b222b; border: 1px solid rgba(91,156,248,.5);
+    box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    border-radius: 999px; padding: 9px 16px 9px 12px;
+    font-size: 12.5px; color: var(--text);
+  }
+  .toast[hidden] { display: none; }
+  .toast .ring { width: 16px; height: 16px; border-width: 2.5px; }
+
+  /* ---------- сброс фильтров ---------- */
+  .btn.reset {
+    display: inline-flex; align-items: center; gap: 7px;
+    border-color: rgba(91,156,248,.55); color: var(--accent);
+    background: var(--accent-soft); font-weight: 500;
+  }
+  .btn.reset:hover { background: rgba(91,156,248,.22); border-color: var(--accent); }
+  .btn.reset:disabled {
+    color: var(--faint); border-color: var(--line); background: transparent; opacity: .7;
+  }
+  .btn.reset .n {
+    font-size: 11px; background: var(--accent); color: #08111f; border-radius: 999px;
+    padding: 0 6px; min-width: 16px; text-align: center; font-weight: 600;
+  }
+  .btn.reset:disabled .n { background: var(--surface-3); color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="loading-bar" id="loadingBar"></div>
+<div class="toast" id="toast" hidden><span class="ring"></span><span id="toastText">Пересчёт данных…</span></div>
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="head-row">
+        <div class="brand">
+          <div class="mark">Б</div>
+          <div>
+            <h1>Аналитика сделок</h1>
+            <p id="brandSub">листы и срезы по «Аналитической дате»</p>
+          </div>
+        </div>
+        <div class="head-right">
+          <div class="busy" id="busy" hidden><span class="ring"></span><span id="busyText">Пересчёт…</span></div>
+          <div class="stamp" id="stamp">данные загружаются…</div>
+          <button class="btn" id="reload">Обновить</button>
+          <button class="btn primary" id="pdf">Записка в PDF</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="presets" id="presets">
+          <button data-preset="7">7 дней</button>
+          <button data-preset="30">30 дней</button>
+          <button data-preset="90">90 дней</button>
+          <button data-preset="month">Месяц</button>
+          <button data-preset="quarter">Квартал</button>
+        </div>
+        <div class="dates">
+          <label for="from">с</label><input type="date" id="from">
+          <label for="to">по</label><input type="date" id="to">
+          <button class="btn" id="apply">Показать</button>
+        </div>
+        <details class="multi" id="mManagers"><summary>Ответственные <span class="count" hidden>0</span></summary><div class="menu" id="menuManagers"></div></details>
+        <details class="multi" id="mRegions"><summary>Регионы <span class="count" hidden>0</span></summary><div class="menu" id="menuRegions"></div></details>
+        <details class="multi" id="mSources"><summary>Каналы <span class="count" hidden>0</span></summary><div class="menu" id="menuSources"></div></details>
+        <details class="multi" id="mMonths"><summary>Месяцы <span class="count" hidden>0</span></summary><div class="menu" id="menuMonths"></div></details>
+        <button class="btn reset" id="resetFilters" disabled title="Снять все фильтры и вернуться к полному срезу">
+          Сбросить фильтры <span class="n" id="resetCount" hidden>0</span>
+        </button>
+        <span class="spacer"></span>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+      <div class="sheets" id="sheets"></div>
+    </div>
+  </div>
+
+  <div class="content" id="content"></div>
+</div>
+
+<script type="module">
+import { sortRows, nextSort } from "./sort.js";
+
+const SHEETS = [
+  { id: "start", label: "Старт", start: true },
+  { id: "recent", label: "Последние сделки" },
+  { id: "funnel", label: "Воронка по стадиям" },
+  { id: "dynamics", label: "Динамика закрытий" },
+  { id: "sources", label: "Источники" },
+  { id: "abcxyz", label: "ABC-XYZ по каналам" },
+  { id: "geo", label: "Направления и регионы" },
+  { id: "managers", label: "Ответственные" },
+  { id: "aging", label: "Возраст открытых" },
+  { id: "losses", label: "Крупнейшие потери" },
+];
+
+const state = {
+  sheet: "start",
+  from: "",
+  to: "",
+  preset: "30",
+  filters: { managers: [], regions: [], sources: [], months: [] },
+  data: null,
+  meta: {},
+  loading: false,
+  sort: {}, // sheet -> { key, direction } | null
+};
+
+/* ---------------- формат ---------------- */
+const nf = new Intl.NumberFormat("ru-RU");
+const fmtNum = (v) => nf.format(Math.round(Number(v) || 0));
+const fmtMoney = (v) => {
+  const n = Math.round(Number(v) || 0);
+  const abs = Math.abs(n);
+  if (abs >= 1e9) return (n / 1e9).toFixed(2).replace(".", ",") + " млрд";
+  if (abs >= 1e6) return (n / 1e6).toFixed(1).replace(".", ",") + " млн";
+  if (abs >= 1e4) return Math.round(n / 1e3) + " тыс.";
+  return fmtNum(n);
+};
+const money = (v) => fmtMoney(v) + " ₽";
+const fmtPct = (v) => (v === null || v === undefined ? "—" : String(v).replace(".", ",") + "%");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dateOnly = (v) => (v ? String(v).slice(0, 10).split("-").reverse().join(".") : "—");
+const monthLabel = (key) => {
+  const [y, m] = String(key).split("-");
+  return `${m}.${y}`;
+};
+
+/* ---------------- период ---------------- */
+const isoLocal = (d) => {
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+};
+const todayIso = () => isoLocal(new Date());
+const shiftDays = (iso, days) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return isoLocal(new Date(y, m - 1, d + days));
+};
+function presetRange(name) {
+  const today = todayIso();
+  if (name === "7") return { from: shiftDays(today, -6), to: today };
+  if (name === "90") return { from: shiftDays(today, -89), to: today };
+  if (name === "month") {
+    const [y, m] = today.split("-").map(Number);
+    return { from: isoLocal(new Date(y, m - 1, 1)), to: today };
+  }
+  if (name === "quarter") {
+    const [y, m] = today.split("-").map(Number);
+    const startMonth = Math.floor((m - 1) / 3) * 3 + 1;
+    return { from: isoLocal(new Date(y, startMonth - 1, 1)), to: today };
+  }
+  return { from: shiftDays(today, -29), to: today };
+}
+
+/* ---------------- адрес ---------------- */
+function writeHash() {
+  const params = new URLSearchParams();
+  params.set("from", state.from);
+  params.set("to", state.to);
+  for (const [key, list] of Object.entries(state.filters)) if (list.length) params.set(key, list.join(","));
+  const query = params.toString();
+  const hash = `#/${state.sheet}${query ? `?${query}` : ""}`;
+  if (location.hash !== hash) history.replaceState(null, "", hash);
+}
+function readHash() {
+  const raw = location.hash.replace(/^#\/?/, "");
+  if (!raw) return false;
+  const [sheet, query = ""] = raw.split("?");
+  const params = new URLSearchParams(query);
+  if (SHEETS.some((s) => s.id === sheet)) state.sheet = sheet;
+  const from = params.get("from");
+  const to = params.get("to");
+  if (from && to) {
+    state.from = from;
+    state.to = to;
+    state.preset = "custom";
+  }
+  for (const key of ["managers", "regions", "sources", "months"]) {
+    const value = params.get(key);
+    state.filters[key] = value ? value.split(",").filter(Boolean) : [];
+  }
+  return true;
+}
+
+/* ---------------- запрос ---------------- */
+function queryString(extra = {}) {
+  const params = new URLSearchParams({ from: state.from, to: state.to, ...extra });
+  for (const [key, list] of Object.entries(state.filters)) if (list.length) params.set(key, list.join(","));
+  return params.toString();
+}
+
+let pending = null;
+function startBusy(text) {
+  state.loading = true;
+  document.getElementById("loadingBar").classList.add("on");
+  document.getElementById("busy").hidden = false;
+  document.getElementById("busyText").textContent = text;
+  document.getElementById("toast").hidden = false;
+  document.getElementById("toastText").textContent = text;
+  const content = document.getElementById("content");
+  content.classList.toggle("busy-view", Boolean(state.data));
+  document.getElementById("kpis").classList.add("busy-view");
+  document.getElementById("resetFilters").disabled = true;
+  document.querySelectorAll(".kpi").forEach((el) => el.classList.add("stale"));
+}
+
+function stopBusy() {
+  state.loading = false;
+  document.getElementById("loadingBar").classList.remove("on");
+  document.getElementById("busy").hidden = true;
+  document.getElementById("toast").hidden = true;
+  const content = document.getElementById("content");
+  content.classList.remove("busy-view");
+  document.getElementById("kpis").classList.remove("busy-view");
+  document.querySelectorAll(".kpi").forEach((el) => el.classList.remove("stale"));
+  renderChips();
+}
+
+async function load() {
+  const content = document.getElementById("content");
+  startBusy(state.data ? "Пересчёт данных…" : "Загрузка данных…");
+  if (!state.data) {
+    content.innerHTML = '<div class="inline-busy"><span class="ring"></span><span>Считаем срез по порталу — 10–20 секунд…</span></div>';
+  }
+  try {
+    const res = await fetch(`/api/metrics?${queryString()}`, { cache: "no-store" });
+    const body = await res.json().catch(() => null);
+    if (res.status === 202) {
+      // Портал ещё считает: индикатор не снимаем, опрашиваем дальше.
+      if (!state.data) {
+        content.innerHTML = '<div class="inline-busy"><span class="ring"></span><span>Портал считает срез — 10–20 секунд…</span></div>';
+      }
+      clearTimeout(pending);
+      pending = setTimeout(() => {
+        pending = null;
+        load();
+      }, 2500);
+      return;
+    }
+    if (!res.ok) {
+      renderError(body?.error || `Портал вернул ошибку ${res.status}.`);
+      return;
+    }
+    state.data = body;
+    state.meta = body.meta || {};
+    renderAll();
+  } catch (error) {
+    renderError("Не удалось получить данные приложения.");
+  } finally {
+    // Пока запланирован следующий опрос (202), индикатор остаётся на экране.
+    if (!pending) stopBusy();
+  }
+}
+
+/* ---------------- фильтры ---------------- */
+const FILTER_META = {
+  managers: { title: "Ответственные", menu: "menuManagers", details: "mManagers" },
+  regions: { title: "Регионы", menu: "menuRegions", details: "mRegions" },
+  sources: { title: "Каналы", menu: "menuSources", details: "mSources" },
+  months: { title: "Месяцы", menu: "menuMonths", details: "mMonths" },
+};
+
+function filterOptions(key) {
+  const data = state.data;
+  if (!data) return [];
+  if (key === "months") {
+    const list = [];
+    let cursor = `${state.from.slice(0, 7)}`;
+    const last = state.to.slice(0, 7);
+    while (cursor <= last) {
+      list.push({ value: cursor, label: monthLabel(cursor), count: null });
+      const [y, m] = cursor.split("-").map(Number);
+      cursor = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+    }
+    return list;
+  }
+  const options = data.filter_options?.[key] ?? [];
+  // «Не задан» фильтровать нельзя: портал отклоняет пустое значение в фильтре.
+  return options
+    .filter((item) => item.value !== null && item.value !== undefined && String(item.value).trim() !== "")
+    .map((item) => ({ value: String(item.value), label: item.label, count: item.count }));
+}
+
+function renderMenus() {
+  for (const key of Object.keys(FILTER_META)) {
+    const meta = FILTER_META[key];
+    const host = document.getElementById(meta.menu);
+    const chosen = new Set(state.filters[key].map(String));
+    const options = filterOptions(key);
+    if (!options.length) {
+      host.innerHTML = '<div class="empty">Нет данных за период</div>';
+      continue;
+    }
+    host.innerHTML = options
+      .map((opt) => {
+        const value = key === "months" ? opt.value : opt.value;
+        const checked = chosen.has(String(value)) ? "checked" : "";
+        const count = opt.count === null || opt.count === undefined ? "" : `<span class="n">${opt.count}</span>`;
+        return `<label><input type="checkbox" data-filter="${key}" value="${esc(value)}" ${checked}>` +
+          `<span>${esc(opt.label)}</span>${count}</label>`;
+      })
+      .join("");
+    const summary = document.querySelector(`#${meta.details} > summary`);
+    const badge = summary.querySelector(".count");
+    const size = state.filters[key].length;
+    badge.hidden = size === 0;
+    badge.textContent = size;
+  }
+  renderChips();
+}
+
+function labelFor(key, value) {
+  const option = filterOptions(key).find((item) => String(item.value) === String(value));
+  return option?.label ?? value;
+}
+
+function renderChips() {
+  const host = document.getElementById("chips");
+  const items = [];
+  for (const key of ["managers", "regions", "sources", "months"]) {
+    for (const value of state.filters[key]) {
+      items.push(
+        `<span class="chip ${key === "months" ? "month" : ""}">${esc(labelFor(key, value))}` +
+          `<button data-remove="${key}" data-value="${esc(value)}" title="Снять">×</button></span>`,
+      );
+    }
+  }
+  host.innerHTML = items.join("");
+  const reset = document.getElementById("resetFilters");
+  const badge = document.getElementById("resetCount");
+  reset.disabled = items.length === 0 || state.loading;
+  badge.hidden = items.length === 0;
+  badge.textContent = items.length;
+  reset.title = items.length
+    ? "Снять все фильтры и вернуться к полному срезу"
+    : "Фильтры не выбраны — сбрасывать нечего";
+}
+
+function toggleFilter(key, value) {
+  const list = state.filters[key];
+  const index = list.findIndex((item) => String(item) === String(value));
+  if (index >= 0) list.splice(index, 1);
+  else list.push(value);
+  writeHash();
+  load();
+}
+
+/* ---------------- кросс-фильтрация ---------------- */
+function crossFilter(key, value) {
+  if (!key) return;
+  toggleFilter(key, value);
+}
+
+/* ---------------- таблица ---------------- */
+function table(sheet, columns, rows, { empty = "Нет данных за выбранный период." } = {}) {
+  if (!rows.length) return `<div class="empty">${esc(empty)}</div>`;
+  const sort = state.sort[sheet] ?? null;
+  const sorted = sort ? sortRows(rows, { key: sort.key, type: columns.find((c) => c.key === sort.key)?.type }, sort.direction) : rows;
+  const head = columns
+    .map((column) => {
+      const active = sort?.key === column.key;
+      const arrow = active ? (sort.direction === "asc" ? "▲" : "▼") : "•";
+      const align = column.type === "number" ? "end" : "";
+      return `<th class="${align} ${active ? "sorted" : ""}">` +
+        `<button data-sort="${sheet}" data-key="${column.key}">${esc(column.label)}<span class="arrow">${arrow}</span></button></th>`;
+    })
+    .join("");
+  const body = sorted
+    .map((row) => {
+      const cells = columns
+        .map((column) => {
+          const raw = row[column.key];
+          const cls = [column.type === "number" ? "num" : "", column.clickable ? "clickable" : ""].join(" ").trim();
+          const active = column.clickable && column.filterKey && state.filters[column.filterKey]?.some((v) => String(v) === String(row[column.filterValue ?? column.key]));
+          const content = column.render ? column.render(row, raw) : column.type === "number" ? fmtNum(raw) : esc(raw ?? "—");
+          const attrs = column.clickable
+            ? ` data-cross="${column.filterKey}" data-value="${esc(row[column.filterValue ?? column.key] ?? "")}"`
+            : "";
+          return `<td class="${cls} ${active ? "is-active" : ""}"${attrs}>${content}</td>`;
+        })
+        .join("");
+      return `<tr>${cells}</tr>`;
+    })
+    .join("");
+  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/* ---------------- графики ---------------- */
+const W = 720;
+function hbar(items, { labelWidth = 168, valueWidth = 128 } = {}) {
+  if (!items.length) return '<div class="empty">Нет данных.</div>';
+  const peak = Math.max(...items.map((i) => i.value), 1);
+  const barSpace = W - labelWidth - valueWidth - 16;
+  let y = 0;
+  const rows = items.map((item) => {
+    const width = Math.max(2, (barSpace * Math.abs(item.value)) / peak);
+    const label = String(item.label ?? "");
+    const clipped = label.length > 26 ? `${label.slice(0, 25)}…` : label;
+    const row =
+      `<g class="${item.clickable ? "clickable" : ""}" ${item.clickable ? `data-cross="${item.filterKey}" data-value="${esc(item.value2)}"` : ""}>` +
+      `<title>${esc(label)}</title>` +
+      `<rect x="0" y="${y}" width="${W}" height="30" fill="${item.active ? "rgba(91,156,248,.12)" : "transparent"}"/>` +
+      `<text x="0" y="${y + 19}" class="lab">${esc(clipped)}</text>` +
+      `<rect x="${labelWidth}" y="${y + 5}" width="${width}" height="20" rx="4" fill="${item.color || "#5b9cf8"}"/>` +
+      `<text x="${labelWidth + width + 8}" y="${y + 19}" class="val">${esc(item.note ?? money(item.value))}</text></g>`;
+    y += 30;
+    return row;
+  });
+  return `<svg viewBox="0 0 ${W} ${y}" class="chart">${rows.join("")}</svg>`;
+}
+
+function groupedBars(series) {
+  if (!series.length) return '<div class="empty">Нет данных.</div>';
+  const height = 180;
+  const base = 210;
+  const slot = W / series.length;
+  const bar = Math.min(30, slot / 3.2);
+  const peak = Math.max(...series.flatMap((s) => [s.won, s.lost]), 1);
+  const rows = series.map((item, index) => {
+    const center = slot * index + slot / 2;
+    const hw = (height * item.won) / peak;
+    const hl = (height * item.lost) / peak;
+    const active = state.filters.months.includes(item.month);
+    return `<g class="clickable" data-cross="months" data-value="${esc(item.month)}">` +
+      `<rect x="${center - slot / 2}" y="${base - height - 8}" width="${slot}" height="${height + 26}" fill="${active ? "rgba(91,156,248,.10)" : "transparent"}"/>` +
+      `<rect x="${center - bar - 3}" y="${base - hw}" width="${bar}" height="${hw}" rx="3" fill="#45c48a"/>` +
+      `<rect x="${center + 3}" y="${base - hl}" width="${bar}" height="${hl}" rx="3" fill="#f2705e"/>` +
+      `<text x="${center}" y="${base + 18}" class="lab" text-anchor="middle">${esc(monthLabel(item.month))}</text></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} 240" class="chart"><line x1="0" y1="${base}" x2="${W}" y2="${base}" class="axis"/>${rows.join("")}</svg>`;
+}
+
+/* ---------------- листы ---------------- */
+function sheetStart() {
+  const data = state.data;
+  const total = data?.total;
+  return `
+    <div class="hero">
+      <h2>Срезы по сделкам, <span>собранные в листы</span></h2>
+      <p>Это приложение показывает воронку продаж Битрикс24 по «Аналитической дате» сделки — полю,
+        которое не зависит от того, когда карточку создали или закрыли. Выберите период и фильтры
+        сверху, затем откройте нужный лист: воронка, источники, ответственные, возраст сделок и другие.</p>
+      <p>Фильтры и клики по графикам действуют сквозно: они меняют и карточки сверху, и все листы.
+        Клик по столбцу «Динамики» или по строке источника добавляет значение в фильтр,
+        повторный клик его снимает; кнопка «Сбросить всё» возвращает полный срез.</p>
+      <p>ABC делит каналы по вкладу в сумму (A — до 80% накопленной суммы, B — до 95%, C — остальное),
+        XYZ — по устойчивости спроса: коэффициент вариации месячных сумм ниже 33% — X, ниже 66% — Y,
+        выше — Z. На коротком окне (меньше шести месяцев) XYZ честно пишется как «мало данных».</p>
+      ${total ? `<p class="muted">Сейчас в срезе: ${fmtNum(total.count)} сделок на ${money(total.amount)},
+        период ${esc(state.from)} — ${esc(state.to)}.</p>` : ""}
+      <div class="cta">
+        <button class="btn primary" data-goto="funnel">Открыть воронку</button>
+        <button class="btn" data-goto="dynamics">Динамика закрытий</button>
+        <button class="btn" data-goto="managers">Ответственные</button>
+      </div>
+    </div>`;
+}
+
+function sheetRecent() {
+  const rows = (state.data?.recent ?? []).map((deal) => ({
+    id: deal.id,
+    title: deal.title,
+    amount: deal.amount,
+    stage: deal.stage,
+    assignedBy: deal.assignedBy,
+    analyticsDate: deal.analyticsDate,
+    createdAt: deal.createdAt,
+    url: deal.url || null,
+  }));
+  return `
+    <div class="sheet-head"><h2>Последние сделки</h2>
+      <span class="hint">сортировка по дате создания, до 20 строк · щелчок по заголовку сортирует</span></div>
+    <div class="panel">${table("recent", [
+      { key: "title", label: "Сделка", render: (row) => (row.url ? `<a href="${esc(row.url)}" target="_blank" rel="noopener">${esc(row.title)}</a>` : esc(row.title)) + ` <span class="tag">#${row.id}</span>` },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "stage", label: "Стадия" },
+      { key: "assignedBy", label: "Ответственный" },
+      { key: "analyticsDate", label: "Аналит. дата", type: "date", render: (row) => esc(dateOnly(row.analyticsDate)) },
+      { key: "createdAt", label: "Создана", type: "date", render: (row) => esc(dateOnly(row.createdAt)) },
+    ], rows)}</div>`;
+}
+
+function sheetFunnel() {
+  const stages = state.data?.stages ?? [];
+  return `
+    <div class="sheet-head"><h2>Воронка по стадиям</h2><span class="hint">сумма и число сделок на каждой стадии</span></div>
+    <div class="panel">${hbar(stages.map((s) => ({
+      label: s.name,
+      value: s.amount,
+      note: `${money(s.amount)} · ${s.count} шт.`,
+      color: s.id === "WON" ? "#45c48a" : s.id === "LOSE" || s.id === "APOLOGY" ? "#f2705e" : "#5b9cf8",
+    })))}</div>
+    <div class="panel"><h3>Стадии</h3>${table("funnel", [
+      { key: "name", label: "Стадия" },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "share", label: "Доля", type: "number", render: (row) => fmtPct(row.share) },
+    ], stages)}</div>`;
+}
+
+function sheetDynamics() {
+  const months = Object.entries(state.data?.months ?? {}).map(([month, value]) => ({ month, ...value }));
+  return `
+    <div class="sheet-head"><h2>Динамика закрытий</h2>
+      <span class="hint">по месяцам аналитической даты · клик по столбцу фильтрует месяц</span></div>
+    <div class="panel">${groupedBars(months.map((m) => ({ month: m.month, won: m.won_sum, lost: m.lost_sum })))}
+      <div class="legend"><span><i style="background:#45c48a"></i>выиграно</span><span><i style="background:#f2705e"></i>провалено</span></div></div>
+    <div class="panel"><h3>По месяцам</h3>${table("dynamics", [
+      { key: "month", label: "Месяц", type: "date", clickable: true, filterKey: "months", render: (row) => esc(monthLabel(row.month)) },
+      { key: "won_cnt", label: "Выиграно, шт.", type: "number" },
+      { key: "won_sum", label: "Выиграно", type: "number", render: (row) => money(row.won_sum) },
+      { key: "lost_cnt", label: "Провалено, шт.", type: "number" },
+      { key: "lost_sum", label: "Провалено", type: "number", render: (row) => money(row.lost_sum) },
+    ], months)}</div>`;
+}
+
+function sheetSources() {
+  const sources = state.data?.sources ?? [];
+  return `
+    <div class="sheet-head"><h2>Источники</h2><span class="hint">winrate — доля выигранных среди закрытых · клик по строке фильтрует канал</span></div>
+    <div class="panel">${hbar(sources.map((s) => ({
+      label: s.name, value: s.amount, note: `${money(s.amount)} · ${s.count} шт.`,
+      clickable: Boolean(s.key), filterKey: "sources", value2: s.key,
+      active: state.filters.sources.includes(String(s.key)),
+    })))}</div>
+    <div class="panel"><h3>Каналы</h3>${table("sources", [
+      { key: "name", label: "Источник", clickable: true, filterKey: "sources", filterValue: "key" },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "win_rate_cnt", label: "Winrate", type: "number", render: (row) => fmtPct(row.win_rate_cnt) },
+      { key: "won_sum", label: "Выиграно", type: "number", render: (row) => money(row.won_sum) },
+    ], sources)}</div>`;
+}
+
+function sheetAbcXyz() {
+  const abc = state.data?.abc_xyz ?? { channels: [], note: "" };
+  const rows = abc.channels.map((c) => ({ ...c, xyzLabel: c.xyz ?? "мало данных" }));
+  return `
+    <div class="sheet-head"><h2>ABC-XYZ по каналам заявок</h2><span class="hint">${esc(abc.note || "")}</span></div>
+    <div class="panel"><h3>Каналы</h3>${table("abcxyz", [
+      { key: "name", label: "Канал", clickable: true, filterKey: "sources", filterValue: "key" },
+      { key: "abc", label: "ABC", render: (row) => `<span class="tag ${row.abc}">${row.abc}</span>` },
+      { key: "xyz", label: "XYZ", render: (row) => (row.xyz ? `<span class="tag ${row.xyz}">${row.xyz}</span>` : '<span class="tag">мало данных</span>') },
+      { key: "cv", label: "Вариация", type: "number", render: (row) => (row.cv === null ? "—" : fmtPct(row.cv)) },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "share", label: "Доля", type: "number", render: (row) => fmtPct(row.share) },
+    ], rows)}</div>
+    <div class="panel"><h3>Как читать</h3>
+      <div class="muted">A — каналы, дающие первые 80% накопленной суммы; B — до 95%; C — остальные.
+        X — ровный спрос (вариация ниже 33%), Y — до 66%, Z — выше. Если наблюдений меньше
+        ${abc.min_months ?? 6} месяцев, класс XYZ не выдаётся.</div></div>`;
+}
+
+function sheetGeo() {
+  const directions = state.data?.directions ?? [];
+  const regions = state.data?.regions ?? [];
+  return `
+    <div class="sheet-head"><h2>Направления и регионы</h2><span class="hint">клик по региону фильтрует срез</span></div>
+    <div class="grid-2">
+      <div class="panel"><h3>Направления</h3>${hbar(directions.map((d) => ({ label: d.name, value: d.amount })), { labelWidth: 140 })}</div>
+      <div class="panel"><h3>Регионы</h3>${hbar(regions.map((r) => ({
+        label: r.name, value: r.amount, clickable: Boolean(r.key), filterKey: "regions", value2: r.key,
+        active: state.filters.regions.includes(String(r.key)),
+      })), { labelWidth: 140 })}</div>
+    </div>
+    <div class="panel"><h3>Регионы подробно</h3>${table("geo", [
+      { key: "name", label: "Регион", clickable: true, filterKey: "regions", filterValue: "key" },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "share", label: "Доля", type: "number", render: (row) => fmtPct(row.share) },
+    ], regions)}</div>`;
+}
+
+function sheetManagers() {
+  const managers = state.data?.managers ?? [];
+  return `
+    <div class="sheet-head"><h2>Ответственные</h2><span class="hint">клик по строке фильтрует по сотруднику</span></div>
+    <div class="panel">${hbar(managers.map((m) => ({
+      label: m.name, value: m.amount, note: `${money(m.amount)} · ${m.count} шт.`,
+      clickable: Boolean(m.key), filterKey: "managers", value2: m.key,
+      active: state.filters.managers.includes(String(m.key)),
+    })))}</div>
+    <div class="panel"><h3>Менеджеры</h3>${table("managers", [
+      { key: "name", label: "Менеджер", clickable: true, filterKey: "managers", filterValue: "key" },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "avg", label: "Средний чек", type: "number", render: (row) => money(row.avg) },
+      { key: "share", label: "Доля", type: "number", render: (row) => fmtPct(row.share) },
+    ], managers)}</div>`;
+}
+
+function sheetAging() {
+  const aging = state.data?.aging ?? {};
+  const order = ["0–30", "31–60", "61–90", "90+"];
+  const rows = order.map((key) => ({ key, label: key === "90+" ? "более 90 дней" : `${key} дней`, ...(aging[key] ?? { count: 0, amount: 0 }) }));
+  return `
+    <div class="sheet-head"><h2>Возраст открытых сделок</h2><span class="hint">дни от аналитической даты до сегодня</span></div>
+    <div class="panel">${hbar(rows.map((r) => ({
+      label: r.label, value: r.amount, note: `${money(r.amount)} · ${r.count} шт.`,
+      color: r.key === "0–30" || r.key === "31–60" ? "#5b9cf8" : "#f2705e",
+    })))}</div>
+    <div class="panel"><h3>Корзины</h3>${table("aging", [
+      { key: "label", label: "Возраст" },
+      { key: "count", label: "Сделок", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+    ], rows)}</div>`;
+}
+
+function sheetLosses() {
+  const losses = state.data?.top_losses ?? [];
+  const share = state.data?.top_losses_share;
+  return `
+    <div class="sheet-head"><h2>Крупнейшие потери</h2><span class="hint">пять самых дорогих провалов — ${fmtPct(share)} всей суммы потерь</span></div>
+    <div class="panel">${table("losses", [
+      { key: "title", label: "Сделка", render: (row) => esc(row.title) },
+      { key: "id", label: "№", type: "number" },
+      { key: "amount", label: "Сумма", type: "number", render: (row) => money(row.amount) },
+      { key: "stage", label: "Стадия" },
+      { key: "closed", label: "Аналит. дата", type: "date", render: (row) => esc(dateOnly(row.closed)) },
+    ], losses, { empty: "Провалов за период нет." })}</div>`;
+}
+
+const RENDERERS = {
+  start: sheetStart,
+  recent: sheetRecent,
+  funnel: sheetFunnel,
+  dynamics: sheetDynamics,
+  sources: sheetSources,
+  abcxyz: sheetAbcXyz,
+  geo: sheetGeo,
+  managers: sheetManagers,
+  aging: sheetAging,
+  losses: sheetLosses,
+};
+
+/* ---------------- общая отрисовка ---------------- */
+function renderKpis() {
+  const host = document.getElementById("kpis");
+  const data = state.data;
+  if (!data) {
+    host.innerHTML = Array.from({ length: 6 }, () => '<div class="kpi"><div class="l">—</div><div class="n">…</div><div class="s">считаем</div></div>').join("");
+    return;
+  }
+  const { total, kpi, conversion, cycle_days: cycle } = data;
+  const cards = [
+    { l: "Сумма открытых", n: money(kpi.open.amount), s: `${fmtNum(kpi.open.count)} в работе`, cls: "hot" },
+    { l: "Выиграно за период", n: money(kpi.won.amount), s: `${fmtNum(kpi.won.count)} сделок`, cls: "good" },
+    { l: "Средний чек · воронка", n: money(total.avg), s: `${fmtNum(total.count)} сделок` },
+    { l: "Средний чек · выигранные", n: money(kpi.won.avg), s: `${fmtNum(kpi.won.count)} выигранных` },
+    { l: "Объём воронки", n: money(total.amount), s: `конверсия ${fmtPct(conversion.by_count)} / ${fmtPct(conversion.by_amount)}` },
+    { l: "Цикл сделки", n: `${cycle.won_avg} дн.`, s: `медиана ${cycle.won_median} дн.` },
+  ];
+  host.innerHTML = cards
+    .map((c) => `<div class="kpi ${c.cls || ""}"><div class="l">${c.l}</div><div class="n">${c.n}</div><div class="s">${c.s}</div></div>`)
+    .join("");
+}
+
+function renderStamp() {
+  const meta = state.meta || {};
+  const updated = meta.updatedAt ? new Date(meta.updatedAt) : null;
+  document.getElementById("stamp").innerHTML =
+    `<b>Данные:</b> ${updated ? updated.toLocaleString("ru-RU") : "—"}` +
+    (meta.ownerFallback ? " · владелец ключа" : "") +
+    `<br><b>Период:</b> ${esc(state.from)} — ${esc(state.to)}`;
+}
+
+function renderSheets() {
+  const host = document.getElementById("sheets");
+  host.innerHTML = SHEETS.map(
+    (sheet) =>
+      `<button class="${sheet.start ? "start" : ""} ${state.sheet === sheet.id ? "active" : ""}" data-goto="${sheet.id}">${esc(sheet.label)}</button>`,
+  ).join("");
+}
+
+function renderNotice(text, kind = "") {
+  const content = document.getElementById("content");
+  if (state.sheet !== "start" && state.data) return;
+  content.innerHTML = `<div class="notice ${kind}">${esc(text)}</div>`;
+}
+function renderError(text) {
+  const content = document.getElementById("content");
+  content.innerHTML = `<div class="notice err">${esc(text)}</div>`;
+}
+
+function renderAll() {
+  renderKpis();
+  renderStamp();
+  renderSheets();
+  renderMenus();
+  const content = document.getElementById("content");
+  const render = RENDERERS[state.sheet] ?? sheetStart;
+  content.innerHTML = state.data ? render() : '<div class="empty">Считаем срез — это занимает 10–20 секунд.</div>';
+}
+
+function go(sheet) {
+  state.sheet = sheet;
+  writeHash();
+  renderSheets();
+  const content = document.getElementById("content");
+  content.innerHTML = state.data ? (RENDERERS[sheet] ?? sheetStart)() : "";
+}
+
+/* ---------------- события ---------------- */
+document.addEventListener("click", (event) => {
+  const nav = event.target.closest("[data-goto]");
+  if (nav) {
+    go(nav.dataset.goto);
+    document.querySelectorAll("details.multi[open]").forEach((el) => el.removeAttribute("open"));
+    return;
+  }
+
+  const removeChip = event.target.closest("[data-remove]");
+  if (removeChip) {
+    toggleFilter(removeChip.dataset.remove, removeChip.dataset.value);
+    return;
+  }
+
+  const sortButton = event.target.closest("button[data-sort]");
+  if (sortButton) {
+    const sheet = sortButton.dataset.sort;
+    state.sort[sheet] = nextSort(state.sort[sheet], sortButton.dataset.key);
+    const content = document.getElementById("content");
+    content.innerHTML = (RENDERERS[state.sheet] ?? sheetStart)();
+    return;
+  }
+
+  const cross = event.target.closest("[data-cross]");
+  if (cross) {
+    crossFilter(cross.dataset.cross, cross.dataset.value);
+    return;
+  }
+});
+
+document.addEventListener("change", (event) => {
+  const box = event.target.closest("input[data-filter]");
+  if (!box) return;
+  toggleFilter(box.dataset.filter, box.value);
+});
+
+document.getElementById("presets").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-preset]");
+  if (!button) return;
+  const range = presetRange(button.dataset.preset);
+  state.from = range.from;
+  state.to = range.to;
+  state.preset = button.dataset.preset;
+  document.getElementById("from").value = range.from;
+  document.getElementById("to").value = range.to;
+  document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
+  writeHash();
+  load();
+});
+
+document.getElementById("apply").addEventListener("click", () => {
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  if (!from || !to) {
+    renderError("Укажите обе даты периода.");
+    return;
+  }
+  if (from > to) {
+    renderError("Начало периода позже конца.");
+    return;
+  }
+  state.from = from;
+  state.to = to;
+  state.preset = "custom";
+  document.querySelectorAll("#presets button").forEach((b) => b.classList.remove("active"));
+  writeHash();
+  load();
+});
+
+document.getElementById("reload").addEventListener("click", load);
+document.getElementById("resetFilters").addEventListener("click", () => {
+  state.filters = { managers: [], regions: [], sources: [], months: [] };
+  writeHash();
+  load();
+});
+
+document.getElementById("pdf").addEventListener("click", async () => {
+  const button = document.getElementById("pdf");
+  button.disabled = true;
+  try {
+    const res = await fetch(`/api/note?${queryString()}`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      renderError(body?.error || `Не удалось собрать PDF (${res.status}).`);
+      return;
+    }
+    const blob = await res.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `Аналитическая записка ${state.from} — ${state.to}.pdf`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.addEventListener("click", (event) => {
+  if (event.target.closest("details.multi")) return;
+  document.querySelectorAll("details.multi[open]").forEach((el) => el.removeAttribute("open"));
+});
+
+// ---------- старт ----------
+if (!readHash() || !state.from || !state.to) {
+  const range = presetRange("30");
+  state.from = range.from;
+  state.to = range.to;
+  state.preset = "30";
+}
+document.getElementById("from").value = state.from;
+document.getElementById("to").value = state.to;
+document.querySelectorAll("#presets button").forEach((b) => b.classList.toggle("active", b.dataset.preset === state.preset));
+writeHash();
+renderSheets();
+renderKpis();
+renderStamp();
+load();
+</script>
+</body>
+</html>

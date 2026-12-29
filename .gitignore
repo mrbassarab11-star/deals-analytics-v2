@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.log
+out/
+
+# служебное: планы агента, конфиг движка, рабочие заметки сеанса
+.superpowers/
+.opencode/
+opencode.jsonc
+CHAT-HANDOFF.md
+prompt-transfer-bitrix-settings.md
+
+# материалы разбора воронки (исходники и артефакты, не код приложения)
+analysis/

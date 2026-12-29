@@ -1,0 +1,14 @@
+{
+  "name": "deals-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Аналитика сделок Битрикс24: дашборд со срезами и аналитическая записка в PDF",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "selftest": "node scripts/selftest.mjs",
+    "test": "node --test scripts/period.test.mjs scripts/portal.test.mjs scripts/metrics.test.mjs scripts/routes.test.mjs"
+  }
+}
